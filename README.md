@@ -1,91 +1,65 @@
-#  Supply Chain Delay Prediction 
+SupplyChainWatch | Supply Chain Delay Prediction
 
-An end-to-end Machine Learning and data analytics solution designed to predict shipment delay risks, identify operational bottlenecks, and provide real-time risk assessments for logistics planning.
+An end-to-end machine learning pipeline and interactive Streamlit dashboard for predicting shipment delay risk across three classes (0: On-Time, 1: Moderate Delay, 2: Severe Delay) using XGBoost, Random Forest, and LightGBM.
 
----
+Key Features
 
-##  Project Directory Structure
+Dataset Overview: Inspect cleaned historical shipment records, 80/20 train-test split statistics, and average sales metrics with live $ USD / ₹ INR currency conversion.
 
-```text
-Supply_Chain_Delay_Prediction/
-├── datasets/
-│   └── syndelay_v1.csv                  # Historical shipment records dataset
+Exploratory Data Analysis (Charts): Interactive visualizations covering delay severity by shipping mode, market region breakdown, profitability distributions, and shipping duration.
+
+Model Details & Benchmarks: Leak-free evaluation on the 20% unseen test split with Accuracy, Weighted Precision, Weighted Recall, Weighted & Macro F1-Score, ROC-AUC (OVR), and side-by-side confusion matrices.
+
+Single Shipment Prediction: Real-time delay risk assessment with configurable order parameters, market-synced and preset destination coordinates (Latitude & Longitude), a live interactive map pin, and class probability breakdowns.
+
+Project Structure
+
+SuplyChainDelay/
+├── Dashboard/
+│   └── app.py
+├── data/
+│   └── syndelay_v1.csv
 ├── models/
-│   ├── preprocessor.joblib              # Saved scikit-learn preprocessing pipeline
-│   ├── xgboost_delay_model.joblib       # Trained XGBoost classifier
-│   ├── random_forest_delay_model.joblib # Trained Random Forest classifier
-│   └── lightgbm_delay_model.joblib      # Trained LightGBM classifier
+│   ├── preprocessor.joblib
+│   ├── test_split.joblib
+│   ├── xgboost_delay_model.joblib
+│   ├── random_forest_delay_model.joblib
+│   └── lightgbm_delay_model.joblib
 ├── notebook/
-│   ├── 01_data_understanding.ipynb      # Initial data inspection & profiling
-│   ├── 02_eda.ipynb                     # Exploratory data analysis & visualizations
-│   ├── 03_data_preprocessing.ipynb      # Data cleaning & train-test splitting
-│   ├── 04_feature_engineering.ipynb     # Column transformers & feature scaling
-│   ├── 05_model_training.ipynb          # Model training & artifact serialization
-│   └── 06_model_evaluation.ipynb        # Model performance & accuracy comparison
-├── app/
-│   └── app.py                           # Interactive Streamlit Web Dashboard
-├── requirements.txt                     # Project library dependencies
-└── README.md                            # Project documentation
+│   ├── 01_data_understanding.ipynb
+│   ├── 02_eda.ipynb
+│   ├── 03_data_preprocessing.ipynb
+│   ├── 04_feature_engineering.ipynb
+│   ├── 05_model_training.ipynb
+│   └── 06_model_evaluation.ipynb
+├── .gitignore
+├── README.md
+└── requirements.txt
 
 
-[] Setup & Installation Instructions
-Follow these steps to set up and run the project locally on your machine:
+Pipeline Overview
 
-1. Clone or Open Project Folder
-Navigate to your project root directory in your terminal:
+Data Cleaning & Preprocessing: Removes ID and redundant columns, imputes invalid zipcodes (<= 0) with the valid median, standardizes country labels (EE. UU. to United States), audits IQR outliers, and performs a stratified 80% train / 20% test split.
 
-Bash
-cd Supply_Chain_Delay_Prediction
+Feature Engineering: Generates 14 domain features covering shipping duration, expected transit days, estimated delay days, express shipping indicator, order calendar components (month, day of week, quarter), profitability ratios, loss indicator, discount amount, item-level revenue/profit, and geographic distance.
 
+Encoding & Scaling: Uses a ColumnTransformer fitted strictly on the 80% training split with SimpleImputer, RobustScaler for numeric features, OneHotEncoder for low-cardinality categoricals, and TargetEncoder for high-cardinality categoricals.
 
+Modeling: Trains and compares XGBoost, Random Forest, and LightGBM classifiers, saving all artifacts to models/.
 
-2. Install Dependencies
-Install all required Python packages listed in requirements.txt:
+Setup & Execution
 
-Bash
+Clone the repository and install dependencies:
+
 pip install -r requirements.txt
- Running the Jupyter Notebooks
-Execute the notebooks sequentially in your Jupyter environment to follow the data pipeline from raw data to model evaluation:
-
-01_data_understanding.ipynb: Inspect data dimensions, types, and target distributions.
-
-02_eda.ipynb: Generate exploratory data visualizations (shipping modes, markets, profit distributions).
-
-03_data_preprocessing.ipynb: Handle cleaning and data splitting.
-
-04_feature_engineering.ipynb: Set up encoding and scaling pipelines.
-
-05_model_training.ipynb: Train XGBoost, Random Forest, and LightGBM models, saving artifacts to the models/ folder.
-
-06_model_evaluation.ipynb: Evaluate models using classification reports, confusion matrices, and accuracy metrics.
 
 
+Dataset:
+Place syndelay_v1.csv inside the data/ directory. If the local file is not present, the dashboard automatically fetches it from Hugging Face Hub (KrishPatel13/syndelay_v1.csv).
 
-[] Launching the Streamlit Dashboard
-The project includes an interactive web dashboard for real-time risk assessment of individual shipments (built with zero bulk-prediction processing for quick operational decisions).
+Train and evaluate the models:
+Run the notebooks in notebook/ sequentially (01_data_understanding.ipynb through 06_model_evaluation.ipynb). Running 05_model_training.ipynb generates preprocessor.joblib, test_split.joblib, and the three model .joblib files in models/.
 
-To launch the app:
+Launch the Streamlit dashboard:
 
-Bash
-streamlit run app/app.py
-Dashboard Features:
- Single Shipment Predictor: Configure individual order parameters (shipping mode, market, sales, discount rate, etc.) via the sidebar and instantly evaluate delay risk (0: On-Time, 1: Moderate Delay, 2: High Risk).
-
- EDA Visualizations: Explore historical dataset insights, market distribution trends, and profit margins.
-
-Model Evaluation Hub: Compare overall classification performance and accuracy metrics across XGBoost, Random Forest, and LightGBM models.
-
-
-
-[] Tech Stack
-Python (Core programming language)
-
-Pandas & NumPy (Data manipulation & cleaning)
-
-Scikit-Learn (Preprocessing pipelines & metrics)
-
-XGBoost, LightGBM & Scikit-Learn Ensembles (Machine learning classification models)
-
-Matplotlib & Seaborn (Data visualization & EDA)
-
-Streamlit (Interactive web application framework)
+streamlit run Dashboard/app.py
